@@ -1,7 +1,7 @@
 import data from './presets.json';
 import { effectNames, effective, hasEffects } from './effective.js';
 import type { Effect, Parameters, Preset } from './types.js';
-import { pitchForRate, playbackRate, rateForPitch } from './units.js';
+import { pitchForRate, playbackRate, rateForPitch, tapeSettings } from './units.js';
 
 const defaults = data.defaults as Parameters;
 export const presets = (data.presets as Preset[]).map((preset) => ({ ...defaults, ...preset }));
@@ -52,7 +52,7 @@ export function createScene() {
     get allFolded() { return allFolded; },
     get raster() { return effective(params); },
     get thumbnail() { return effective(params, 1); },
-    get rate() { return params.pOn ? playbackRate(params.speed) : 1; },
+    get rate() { return tapeSettings(params).rate; },
     select,
     step(direction: -1 | 1) { select(index + direction); },
     restore() { select(index); },
@@ -63,6 +63,7 @@ export function createScene() {
     },
     toggle(effect: Effect | 'pLink') {
       params[effect] = params[effect] ? 0 : 1;
+      if (effect === 'pLink' && params.pLink) params.pitch = pitchForRate(playbackRate(params.speed));
       if (effect !== 'pLink' && params[effect]) folded[effect] = false;
       dirty = true;
     },
@@ -80,7 +81,10 @@ export function createScene() {
       params[key] = value;
       if (key !== 'mix') params[parameterEffects[key]] = 1;
       if (params.pLink && key === 'speed') params.pitch = clamp(pitchForRate(playbackRate(value)));
-      if (params.pLink && key === 'pitch') params.speed = clamp(rateForPitch(value) - .5);
+      if (params.pLink && key === 'pitch') {
+        params.speed = clamp(rateForPitch(value) - .5);
+        params.pitch = pitchForRate(playbackRate(params.speed));
+      }
       dirty = true;
     },
     setLevel,

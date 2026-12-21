@@ -30,6 +30,7 @@ export function createPlayer(scene: Scene) {
   let loadedId: string | undefined;
   let measured = $state(0);
   let failure = $state('');
+  let pitchUnavailable = $state(false);
   const duration = $derived(measured || track.duration);
 
   function reset() {
@@ -58,7 +59,7 @@ export function createPlayer(scene: Scene) {
     if (!track.id) return;
     prepare();
     try {
-      engine ??= createEngine(audio);
+      engine ??= createEngine(audio, (failed) => { pitchUnavailable = failed; });
     } catch {
       playing = false;
       failure = 'Cannot start audio. Try again.';
@@ -169,7 +170,7 @@ export function createPlayer(scene: Scene) {
   return {
     get track() { return track; },
     get duration() { return duration; },
-    get failure() { return failure; },
+    get failure() { return failure || (pitchUnavailable && track.id ? 'Pitch correction unavailable. Use HTTPS or localhost.' : ''); },
     get trackIndex() { return trackIndex; },
     get position() { return position; },
     get volume() { return volume; },

@@ -1,3 +1,4 @@
+import { createTape } from './tape.js';
 import type { Parameters } from '#lib/scenes/types.js';
 import { delaySeconds, filterHz } from '#lib/scenes/units.js';
 import { createReverb } from './reverb.js';
@@ -79,13 +80,19 @@ export function createChain(context: BaseAudioContext, input: AudioNode) {
   };
 }
 
-export function createEngine(audio: HTMLAudioElement) {
+export function createEngine(audio: HTMLAudioElement, pitchUnavailable: (failed: boolean) => void) {
   const context = new AudioContext();
-  const chain = createChain(context, context.createMediaElementSource(audio));
+  const tape = createTape(context, context.createMediaElementSource(audio), audio, pitchUnavailable);
+  const chain = createChain(context, tape.output);
   return {
-    ...chain,
+    volume: chain.volume,
+    update(params: Parameters, revision: number) {
+      tape.update(params, revision);
+      chain.update(params, revision);
+    },
     resume: () => context.resume(),
     close() {
+      tape.dispose();
       chain.dispose();
       void context.close();
     }

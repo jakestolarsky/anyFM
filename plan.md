@@ -202,14 +202,14 @@ This is exactly what `eff()` does in the reference.
 ### Rules
 
 - The `AudioContext` starts only after the first click.
-- Every parameter change goes through `setTargetAtTime`, never a jump. A preset change takes 0.5 s, the same as the cover dissolve.
+- Audio parameters use ramps or `setTargetAtTime`. The media element’s numeric playback rate uses a timed ramp. A preset change takes 0.5 s, the same as the cover dissolve.
 - Presets are data in `presets.json`. The engine does not know scene names.
 
 ### Pitch library
 
 Two ready-made packages work as an `AudioWorklet`:
 
-- `@soundtouchjs/audio-worklet`: its documentation describes exactly this case, tempo set on the `<audio>` element with `preservesPitch = false` and pitch corrected in the worklet. License: LGPL-2.1.
+- `@soundtouchjs/audio-worklet`: its documentation describes exactly this case, tempo set on the `<audio>` element with `preservesPitch = false` and pitch corrected in the worklet. Version 2.1.1 uses MPL-2.0.
 - `signalsmith-stretch`: the official WASM and AudioWorklet release of the Signalsmith Stretch library, with `rate` and `semitones` parameters.
 
 Start with the first one because it fits the chain as is. If quality at large shifts turns out poor, try the second.

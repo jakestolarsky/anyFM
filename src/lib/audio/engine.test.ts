@@ -1,3 +1,4 @@
+import { tapeSettings } from '../scenes/units.js';
 import { createChain } from './engine.js';
 import type { Parameters, Preset } from '../scenes/types.js';
 import data from '../scenes/presets.json';
@@ -38,6 +39,18 @@ function peak(data: Float32Array, start = 0, end = 2) {
     value = Math.max(value, Math.abs(data[i]));
   }
   return value;
+}
+
+const tape = { ...defaults, pOn: 1, speed: .3, wow: 1, mix: 1 };
+const linked = tapeSettings(tape);
+check(linked.rate === .8 && linked.pitch === linked.rate, 'Tape pitch must follow tempo');
+const independent = tapeSettings({ ...tape, pLink: 0, pitch: .5 + 4 / 24 });
+check(independent.rate === .8 && Math.abs(independent.pitch - 2 ** (4 / 12)) < .00001, 'Independent pitch');
+const half = tapeSettings({ ...tape, mix: .5 });
+check(half.rate === .9 && half.depth === .0015, 'Scene amount must scale tempo and wobble');
+for (const settings of [{ ...tape, pOn: 0 }, { ...tape, mix: 0 }]) {
+  const clean = tapeSettings(settings);
+  check(clean.rate === 1 && clean.pitch === 1 && clean.depth === 0, 'Tape bypass');
 }
 
 const dry = await render({});

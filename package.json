@@ -25,5 +25,8 @@
     "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
     "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@soundtouchjs/audio-worklet": "^2.1.1"
   }
 }
