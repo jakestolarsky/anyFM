@@ -21,6 +21,8 @@ Independent pitch correction loads SoundTouchJS 2.1.1 (MPL-2.0) on demand. Use H
 
 To run the offline audio checks, open the development app and enter `await import('/src/lib/audio/engine.test.ts')` in the browser console after a fresh load. The checks render test signals without playing them through the speakers. For the device check, play a track in Safari on an iPhone, select Canyon, lock the screen, and check that music and echoes continue. Check pause and resume from the lock screen, then unlock and switch to No effect.
 
+To check the cover raster in the development app, run `await import('/src/lib/cover/dither.test.ts')` in the browser console.
+
 Run `node tests/ambience.mjs` with FFmpeg to check that the recordings match the credits, stay within the intended level range and wrap smoothly.
 
 ## Navidrome

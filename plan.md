@@ -251,7 +251,7 @@ Recordings use mono FLAC to preserve sample continuity at the loop point. A reco
 ## 6. Cover
 
 1. Draw the image from `/api/cover/[id]` on a hidden 128 × 128 canvas and store the luminance and colors of its pixels.
-2. For every pixel, `dither.ts` computes a tone from the parameters returned by `eff()` and picks one of the four palette colors.
+2. For every pixel, `dither.ts` computes a tone from the effective scene parameters and picks one of the four palette colors. Tape motion uses the same tempo and pitch calculations as the audio engine. The first echo appears even at zero feedback, and quieter ambient layers contribute to their shared texture.
 3. On a preset or track change, the old and new images mix through random pixels over 0.5 s.
 4. When the scene has moving components (wobble, ambience) and music is playing, the canvas refreshes about 6 times a second. Otherwise only after a change.
 

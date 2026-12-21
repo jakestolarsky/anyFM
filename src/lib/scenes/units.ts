@@ -19,8 +19,8 @@ export const semitones = (amount: number) => (amount - .5) * 24;
 export const pitchForRate = (rate: number) => .5 + Math.log2(rate) / 2;
 export const rateForPitch = (amount: number) => 2 ** (semitones(amount) / 12);
 
-export function tapeSettings(p: Parameters) {
-  const amount = p.pOn ? p.mix : 0;
+export function tapeSettings(p: Parameters, mix = p.mix) {
+  const amount = p.pOn ? mix : 0;
   const rate = 1 + (playbackRate(p.speed) - 1) * amount;
   const pitch = p.pLink ? rate : rateForPitch(.5 + (p.pitch - .5) * amount);
   return { rate, pitch, depth: .003 * p.wow * amount };

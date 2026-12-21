@@ -56,7 +56,7 @@ function shade(effects: Raster, sample: Sample, x: number, y: number, size: numb
   let threshold = thresholdAt(x, y);
 
   if (effects.wow) {
-    const angle = effects.wow * .06 * Math.sin(time * 2.2);
+    const angle = effects.wow * .06 * Math.sin(time * 2.2 + Math.PI / 4);
     const dx = x - center + .5;
     const dy = y - center + .5;
     u = center + dx * Math.cos(angle) - dy * Math.sin(angle);
@@ -82,30 +82,33 @@ function shade(effects: Raster, sample: Sample, x: number, y: number, size: numb
     const average = (get(u - radius, v) + get(u + radius, v) + get(u, v - radius) + get(u, v + radius)) / 4;
     light = mix(light, .78 - Math.abs(light - average) * (4 + 6 * effects.f), Math.min(1, effects.f * 1.4));
   }
-  if (effects.fb) {
+  if (effects.delayMix) {
     const distance = Math.max(2, Math.round((5 + effects.dl * 26) * scale));
-    const first = effects.fb * .95;
-    const second = first ** 2 * .8;
-    const third = first ** 3 * .6;
+    const first = .28 * effects.delayMix + .67 * effects.fb;
+    const second = first * effects.fb * .76;
+    const third = second * effects.fb * .71;
     light = (light + first * get(u - distance, v) + second * get(u - 2 * distance, v) + third * get(u - 3 * distance, v))
       / (1 + first + second + third);
   }
-  if (effects.rev) {
+  if (effects.reverbMix) {
+    const strength = Math.min(1, 2 * effects.reverbMix);
     const radius = Math.max(1, Math.round(effects.rev * 5 * scale));
     const blur = (get(u - radius, v) + get(u + radius, v) + get(u, v - radius) + get(u, v + radius)
       + get(u - 2 * radius, v + radius) + get(u + 2 * radius, v - radius)) / 6;
-    light = mix(light, blur, .75 * Math.min(1, .35 + effects.rev));
+    light = mix(light, blur, .75 * Math.min(1, .35 + effects.rev) * strength);
 
     if (effects.rType === 'outdoor') light = mix(light, .5, .3 * effects.rev);
     if (effects.rType === 'space') {
       const wide = radius * 3;
-      light = mix(light, (get(u - wide, v) + get(u + wide, v) + get(u, v - wide) + get(u, v + wide)) / 4, .6)
+      light = mix(light, (get(u - wide, v) + get(u + wide, v) + get(u, v - wide) + get(u, v + wide)) / 4, .6 * strength)
         * (1 - .45 * effects.rev);
-      if (pixelNoise(x * 3.1, y * 1.7) > 1 - .012 * (.4 + effects.rev)) light = 1.3;
+      if (pixelNoise(x * 3.1, y * 1.7) > 1 - .012 * (.4 * effects.reverbMix + effects.rev)) {
+        light = mix(light, 1.3, strength);
+      }
     }
     if (effects.rType === 'tiles') {
       const tile = Math.max(3, Math.round(16 * scale));
-      if (x % tile === 0 || y % tile === 0) light -= Math.min(.45, .22 + effects.rev);
+      if (x % tile === 0 || y % tile === 0) light -= Math.min(.45, .22 + effects.rev) * strength;
     }
   }
   if (effects.grain) {
@@ -143,26 +146,38 @@ export function paintRaster(
   }
 }
 
+export function coverSource(image: ImageData) {
+  const { data } = image;
+  const light = new Float32Array(data.length / 4);
+  for (let i = 0; i < light.length; i++) {
+    light[i] = luminance(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+  }
+  return { data, light };
+}
+
 export function paintCover(
-  output: ImageData, input: ImageData, effects: Raster, ramp: Color[], dither: boolean, color: number, time: number
+  output: ImageData, input: ReturnType<typeof coverSource>, effects: Raster | undefined, ramp: Color[], color: number, time: number
 ) {
   const { data, width } = output;
-  const original = input.data;
-  const pixelAt = (x: number, y: number) => (Math.floor(clamp(y, width - 1)) * width + Math.floor(clamp(x, width - 1))) * 4;
-  const lightAt = (offset: number) => luminance(original[offset], original[offset + 1], original[offset + 2]);
-  const sample: Sample = (x, y) => lightAt(pixelAt(x, y)) / 255;
+  const { data: original, light } = input;
+  const pixelAt = (x: number, y: number) => Math.floor(clamp(y, width - 1)) * width + Math.floor(clamp(x, width - 1));
+  const sample: Sample = (x, y) => light[pixelAt(x, y)] / 255;
 
   for (let offset = 0; offset < data.length; offset += 4) {
     const pixel = offset / 4;
-    if (dither) {
+    if (effects) {
       const { tone, sourceX, sourceY } = shade(effects, sample, pixel % width, Math.floor(pixel / width), width, time);
       const source = pixelAt(sourceX, sourceY);
-      const gain = brightness[tone] * 255 / Math.max(18, lightAt(source));
-      for (let channel = 0; channel < 3; channel++) {
-        data[offset + channel] = mix(ramp[tone][channel], Math.min(255, original[source + channel] * gain), color);
+      if (color) {
+        const gain = brightness[tone] * 255 / Math.max(18, light[source]);
+        for (let channel = 0; channel < 3; channel++) {
+          data[offset + channel] = mix(ramp[tone][channel], Math.min(255, original[source * 4 + channel] * gain), color);
+        }
+      } else {
+        data.set(ramp[tone], offset);
       }
     } else {
-      const level = lightAt(offset) / 255 * 3;
+      const level = light[pixel] / 255 * 3;
       const tone = Math.min(2, Math.floor(level));
       for (let channel = 0; channel < 3; channel++) {
         const smoothColor = mix(ramp[tone][channel], ramp[tone + 1][channel], level - tone);

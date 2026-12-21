@@ -1,6 +1,6 @@
 <script lang="ts">
   import { coverSize, demoCover } from './demo.js';
-  import { paintCover, pixelNoise } from './dither.js';
+  import { coverSource, paintCover, pixelNoise } from './dither.js';
   import type { Scene } from '#lib/scenes/scene.svelte.js';
   import type { Color } from '#lib/theme/palettes.js';
 
@@ -20,10 +20,12 @@
   let fontsReady = $state(false);
   let reducedMotion = $state(false);
   let artwork = $state.raw<ImageData>();
+  const input = $derived(artwork && coverSource(artwork));
   let displayed: ImageData | undefined;
   let previous: ImageData | undefined;
-  let previousInput: ImageData | undefined;
+  let previousInput: typeof input;
   let previousRevision = -1;
+  let previousDither: boolean | undefined;
   let transitionStart = 0;
   let motionTime = 0;
 
@@ -66,25 +68,25 @@
 
   $effect(() => {
     const context = canvas.getContext('2d');
-    if (!context) return;
+    if (!context || !input) return;
 
-    if (!artwork) return;
-    const input = artwork;
-    const effects = scene.raster;
+    const source = input;
+    const effects = dither ? scene.raster : undefined;
     const colors = ramp;
-    const useDither = dither;
     const colorAmount = color / 100;
     const reduced = reducedMotion;
-    const moving = playing && useDither && !reduced && Boolean(
+    const moving = playing && !reduced && effects && (
       effects.wow || effects.grain || effects.fog || effects.crowd || effects.rain || effects.wave
     );
-    if (input !== previousInput || scene.revision !== previousRevision) {
+    const revision = dither ? scene.revision : -1;
+    if (source !== previousInput || revision !== previousRevision) {
       previous = displayed;
-      previousInput = input;
-      previousRevision = scene.revision;
+      previousInput = source;
+      previousRevision = revision;
       transitionStart = performance.now();
     }
-    if (reduced) previous = undefined;
+    if (reduced || dither !== previousDither) previous = undefined;
+    previousDither = dither;
 
     const output = context.createImageData(coverSize, coverSize);
     const blended = context.createImageData(coverSize, coverSize);
@@ -100,17 +102,17 @@
         paint = true;
       }
       if (paint) {
-        paintCover(output, input, effects, colors, useDither, colorAmount, motionTime);
+        paintCover(output, source, effects, colors, colorAmount, reduced ? 0 : motionTime);
         paint = false;
       }
       const progress = (now - transitionStart) / 500;
       if (previous && progress < 1) {
         for (let offset = 0; offset < output.data.length; offset += 4) {
           const pixel = offset / 4;
-          const source = pixelNoise(pixel % coverSize, Math.floor(pixel / coverSize)) > progress ? previous.data : output.data;
-          blended.data[offset] = source[offset];
-          blended.data[offset + 1] = source[offset + 1];
-          blended.data[offset + 2] = source[offset + 2];
+          const pixels = pixelNoise(pixel % coverSize, Math.floor(pixel / coverSize)) > progress ? previous.data : output.data;
+          blended.data[offset] = pixels[offset];
+          blended.data[offset + 1] = pixels[offset + 1];
+          blended.data[offset + 2] = pixels[offset + 2];
           blended.data[offset + 3] = 255;
         }
         displayed = blended;
