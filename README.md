@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. The app currently serves a minimal page for checking the setup. The [interface reference](reference/index.html) shows the design for stage 0.
+Open http://localhost:5173. Stage 0 uses demo data for the library and radio, simulated playback, and a settings form that simulates connecting to Navidrome and adding folders. Scene controls change the cover in the desktop, phone, and mini layouts. The [interface reference](reference/index.html) shows the design.
 
 Run the type check and start the production build locally with these commands.
 

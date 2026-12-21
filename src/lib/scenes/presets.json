@@ -1,0 +1,228 @@
+{
+  "defaults": {
+    "mix": 0.6,
+    "fOn": 0,
+    "fType": "lp",
+    "f": 0.3,
+    "rOn": 0,
+    "rType": "hall",
+    "rev": 0.3,
+    "dOn": 0,
+    "dTime": 0.4,
+    "dFb": 0.4,
+    "pOn": 0,
+    "pLink": 1,
+    "pitch": 0.5,
+    "speed": 0.5,
+    "wow": 0,
+    "bOn": 0,
+    "bg": {}
+  },
+  "presets": [
+    {
+      "name": "No effect",
+      "description": "Just the sound, no scene."
+    },
+    {
+      "name": "Bathroom at a party",
+      "fOn": 1,
+      "f": 0.85,
+      "rOn": 1,
+      "rType": "tiles",
+      "rev": 0.12,
+      "bOn": 1,
+      "bg": {
+        "crowd": 0.35
+      },
+      "description": "Music plays behind the wall, tiles all around."
+    },
+    {
+      "name": "Vintage vinyl",
+      "fOn": 1,
+      "f": 0.18,
+      "pOn": 1,
+      "wow": 0.35,
+      "bOn": 1,
+      "bg": {
+        "crackle": 0.5,
+        "noise": 0.15
+      },
+      "description": "Crackle, warm hiss, a gentle wobble."
+    },
+    {
+      "name": "Quiet forest",
+      "fOn": 1,
+      "f": 0.36,
+      "rOn": 1,
+      "rType": "outdoor",
+      "rev": 0.7,
+      "bOn": 1,
+      "bg": {
+        "birds": 0.55,
+        "wind": 0.3
+      },
+      "description": "Music from afar, birds and wind."
+    },
+    {
+      "name": "Outer space",
+      "fOn": 1,
+      "f": 0.3,
+      "rOn": 1,
+      "rType": "space",
+      "rev": 0.8,
+      "dOn": 1,
+      "dTime": 0.7,
+      "dFb": 0.5,
+      "pOn": 1,
+      "pitch": 0.42,
+      "speed": 0.39,
+      "description": "A vast, empty space, lower and slower."
+    },
+    {
+      "name": "Rain outside",
+      "fOn": 1,
+      "f": 0.45,
+      "rOn": 1,
+      "rev": 0.2,
+      "bOn": 1,
+      "bg": {
+        "rain": 0.6,
+        "storm": 0.2
+      },
+      "description": "Muffled music and steady rain."
+    },
+    {
+      "name": "Old radio",
+      "fOn": 1,
+      "fType": "hp",
+      "f": 0.6,
+      "bOn": 1,
+      "bg": {
+        "noise": 0.3,
+        "crackle": 0.2
+      },
+      "description": "A thin, narrow sound from a small speaker."
+    },
+    {
+      "name": "Club behind the door",
+      "fOn": 1,
+      "f": 0.9,
+      "rOn": 1,
+      "rev": 0.25,
+      "bOn": 1,
+      "bg": {
+        "crowd": 0.55
+      },
+      "description": "Just the bass and the crowd on the other side."
+    },
+    {
+      "name": "Car cassette",
+      "fOn": 1,
+      "f": 0.24,
+      "pOn": 1,
+      "pitch": 0.53,
+      "speed": 0.54,
+      "wow": 0.55,
+      "bOn": 1,
+      "bg": {
+        "noise": 0.2
+      },
+      "description": "The tape drifts a little and runs slightly fast."
+    },
+    {
+      "name": "Canyon",
+      "dOn": 1,
+      "dTime": 0.8,
+      "dFb": 0.7,
+      "rOn": 1,
+      "rType": "outdoor",
+      "rev": 0.3,
+      "bOn": 1,
+      "bg": {
+        "wind": 0.4
+      },
+      "description": "Sound bounces off the rocks and comes back."
+    },
+    {
+      "name": "Campfire by the lake",
+      "fOn": 1,
+      "f": 0.2,
+      "bOn": 1,
+      "bg": {
+        "fire": 0.6,
+        "waves": 0.4,
+        "night": 0.3
+      },
+      "description": "Fire up close, water a little further away."
+    },
+    {
+      "name": "Night train",
+      "fOn": 1,
+      "f": 0.5,
+      "rOn": 1,
+      "rType": "tiles",
+      "rev": 0.1,
+      "bOn": 1,
+      "bg": {
+        "train": 0.6
+      },
+      "description": "Wheels clatter, music from the next compartment."
+    },
+    {
+      "name": "Concert hall",
+      "rOn": 1,
+      "rev": 0.6,
+      "description": "Clean sound with a long reverb."
+    }
+  ],
+  "ambient": [
+    {
+      "id": "rain",
+      "name": "Rain"
+    },
+    {
+      "id": "storm",
+      "name": "Storm"
+    },
+    {
+      "id": "wind",
+      "name": "Wind"
+    },
+    {
+      "id": "waves",
+      "name": "Waves"
+    },
+    {
+      "id": "stream",
+      "name": "Stream"
+    },
+    {
+      "id": "birds",
+      "name": "Birds"
+    },
+    {
+      "id": "night",
+      "name": "Summer night"
+    },
+    {
+      "id": "train",
+      "name": "Train"
+    },
+    {
+      "id": "crowd",
+      "name": "Crowd"
+    },
+    {
+      "id": "fire",
+      "name": "Campfire"
+    },
+    {
+      "id": "crackle",
+      "name": "Crackle"
+    },
+    {
+      "id": "noise",
+      "name": "Noise"
+    }
+  ]
+}

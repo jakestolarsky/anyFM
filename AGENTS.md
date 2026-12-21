@@ -16,7 +16,7 @@ Order of authority when they conflict: the owner's instruction, then the referen
 
 ## Repository status
 
-Stage 0 is in progress. The SvelteKit 3 skeleton, Node adapter, TypeScript setup, and npm lockfile are in place. Porting the interface to components on fake data is still part of stage 0.
+Stage 0 is complete. The SvelteKit 3 app ports the reference interface on demo data, including the library and radio, playback deck, scene controls, cover effects, and settings. The desktop, phone, and mini layouts work in both themes. Stage 1 connects the library to Navidrome.
 
 When you finish a stage, update this section: which stage is done and what actually exists.
 
