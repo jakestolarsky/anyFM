@@ -1,15 +1,17 @@
-import { playlists, stations, tracks } from './demo.js';
+import { stations, tracks as samples } from './demo.js';
+import { createLibrary, type Track } from './library.svelte.js';
 
 export function createPlayer(rate: () => number) {
-  let playlist = $state(0);
+  const library = createLibrary();
   let stationIndex = $state<number | null>(null);
   const station = $derived(stationIndex === null ? null : stations[stationIndex]);
-  const source = $derived(station ? station.name + ' ' + station.frequency : playlists[playlist].name);
+  const source = $derived(station ? station.name + ' ' + station.frequency : library.playlists[library.selected]?.name ?? 'Navidrome');
   let trackIndex = $state(0);
-  let position = $state(47);
+  let position = $state(0);
   let volume = $state(80);
   let playing = $state(false);
-  const track = $derived(tracks[trackIndex]);
+  const tracks = $derived<Track[]>(station ? samples : library.tracks);
+  const track = $derived(tracks[trackIndex] ?? { title: library.status, artist: '', duration: 0 });
 
   function select(index: number) {
     trackIndex = index;
@@ -17,6 +19,7 @@ export function createPlayer(rate: () => number) {
   }
 
   function advance(direction: -1 | 1) {
+    if (!tracks.length) return;
     select((trackIndex + direction + tracks.length) % tracks.length);
   }
 
@@ -43,13 +46,16 @@ export function createPlayer(rate: () => number) {
     get position() { return position; },
     get volume() { return volume; },
     get playing() { return playing; },
-    get playlist() { return playlist; },
+    library,
+    get tracks() { return tracks; },
     get station() { return station; },
     get stationIndex() { return stationIndex; },
     get source() { return source; },
-    selectPlaylist(index: number) {
-      playlist = index;
+    selectPlaylist(index?: number) {
+      playing = false;
       stationIndex = null;
+      select(0);
+      void library.load(index);
     },
     tune(index: number) {
       stationIndex = index;
@@ -63,10 +69,9 @@ export function createPlayer(rate: () => number) {
       playing = true;
     },
     toggle() {
-      playing = !playing;
+      if (tracks.length) playing = !playing;
     },
     step(direction: -1 | 1) {
-      stationIndex = null;
       advance(direction);
     },
     seek(seconds: number) {

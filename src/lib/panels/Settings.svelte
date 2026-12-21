@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Player } from '#lib/player/player.svelte.js';
   import { palettes } from '#lib/theme/palettes.js';
   import type { Theme } from '#lib/theme/theme.svelte.js';
   import Icon from '#lib/ui/Icon.svelte';
@@ -8,7 +9,9 @@
   import { createDemoSettings } from './settings.svelte.js';
   import type { Shell } from './shell.svelte.js';
 
-  let { shell, theme }: { shell: Shell; theme: Theme } = $props();
+  let { shell, theme, player }: { shell: Shell; theme: Theme; player: Player } = $props();
+  const library = $derived(player.library);
+  const loading = $derived(library.loading);
   const settings = createDemoSettings();
   const modes = [
     { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }, { label: 'System', value: 'auto' }
@@ -71,15 +74,15 @@
 
     <div>
       <h2>Music</h2>
-      <form class="group" onsubmit={(event) => { event.preventDefault(); settings.connect(); }} autocomplete="off" novalidate>
+      <form class="group" onsubmit={(event) => { event.preventDefault(); player.selectPlaylist(); }} autocomplete="off" novalidate>
         <h3>Navidrome</h3>
-        <label>Address <input type="url" placeholder="http://192.168.1.20:4533" /></label>
-        <label>Username <input type="text" placeholder="your login" /></label>
-        <label>Password <input type="password" placeholder="password" autocomplete="new-password" /></label>
+        <label>Address <input readonly placeholder="Configured on server" /></label>
+        <label>Username <input readonly placeholder="Configured on server" /></label>
+        <label>Password <input readonly type="password" placeholder="Server only" autocomplete="new-password" /></label>
         <div class="line">
-          <button class="action" disabled={settings.connection === 'connecting'}>Connect</button>
-          <span aria-live="polite" class={settings.connection}>
-            {settings.connection === 'connected' ? 'Connected. 6 playlists, 243 tracks.' : settings.connection === 'connecting' ? 'Connecting…' : 'Not connected.'}
+          <button class="action" disabled={loading}>Refresh</button>
+          <span aria-live="polite" class={{ connecting: loading, connected: !loading && !library.demo && !library.error }}>
+            {loading ? 'Connecting…' : library.demo ? 'Demo. Configure Navidrome on the server.' : library.error || 'Connected to Navidrome.'}
           </span>
         </div>
       </form>

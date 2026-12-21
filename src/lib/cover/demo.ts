@@ -1,7 +1,5 @@
-import { tracks } from '#lib/player/demo.js';
-
 export const coverSize = 128;
-export function demoCover(context: CanvasRenderingContext2D, trackIndex: number) {
+export function demoCover(context: CanvasRenderingContext2D, trackIndex: number, artist: string) {
   const size = coverSize;
   const seed = (index: number) => {
     const value = Math.sin((trackIndex * 7.3 + index) * 127.1 + (index * 3.1 + trackIndex) * 311.7) * 43758.5453;
@@ -41,7 +39,7 @@ export function demoCover(context: CanvasRenderingContext2D, trackIndex: number)
       context.fillRect(0, 0, size, size);
       context.fillStyle = color(235);
       context.font = '900 92px "Archivo Variable", sans-serif';
-      context.fillText(tracks[trackIndex].artist.slice(0, 2), 4, 96);
+      context.fillText(artist.slice(0, 2), 4, 96);
       context.fillStyle = color(120);
       context.fillRect(8, 106, 112, 6);
       break;

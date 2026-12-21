@@ -5,7 +5,7 @@
   import Thumbnail from '#lib/cover/Thumbnail.svelte';
   import Slider from '#lib/ui/Slider.svelte';
   import Cover from '#lib/cover/Cover.svelte';
-  import { formatTime, tracks } from '#lib/player/demo.js';
+  import { formatTime } from '#lib/player/demo.js';
   import type { Player } from '#lib/player/player.svelte.js';
   import Icon from '#lib/ui/Icon.svelte';
 
@@ -14,8 +14,8 @@
   const bars = Array.from({ length: 120 }, (_, index) =>
     8 + Math.abs(Math.sin(index * .37) * Math.sin(index * .11 + 1) * .9 + Math.sin(index * 1.7) * .18) * 42
   );
-  const progress = $derived(player.position / player.track.duration);
-  const trackNumber = $derived(String(player.trackIndex + 1).padStart(2, '0'));
+  const progress = $derived(player.position / (player.track.duration || 1));
+  const trackNumber = $derived(String(player.tracks.length ? player.trackIndex + 1 : 0).padStart(2, '0'));
 </script>
 
 {#snippet waveform()}
@@ -27,16 +27,16 @@
 {/snippet}
 
 <section class="deck" aria-label="Player" inert={shell.settingsOpen}>
-  <div class="art"><Cover trackIndex={player.trackIndex} {scene} {ramp} dither={shell.dither} color={shell.coverColor} playing={player.playing} {showScenes} /></div>
+  <div class="art"><Cover trackIndex={player.trackIndex} coverArt={player.track.coverArt} artist={player.track.artist} {scene} {ramp} dither={shell.dither} color={shell.coverColor} playing={player.playing} {showScenes} /></div>
   <div class="now">
     <div><h1>{player.track.title}</h1><p>{player.track.artist}</p></div>
-    <span>{trackNumber} / {String(tracks.length).padStart(2, '0')}</span>
+    <span>{trackNumber} / {String(player.tracks.length).padStart(2, '0')}</span>
   </div>
   <div class="wave" style:--progress={progress}>
     <div class="bars">{@render waveform()}</div>
     <div class="bars played">{@render waveform()}</div>
     <i class="cursor" aria-hidden="true"></i>
-    <input type="range" min="0" max={player.track.duration} step="any"
+    <input type="range" disabled={!player.track.duration} min="0" max={player.track.duration} step="any"
       value={player.position} aria-label="Track position" aria-valuetext={formatTime(player.position)}
       oninput={(event) => player.seek(event.currentTarget.valueAsNumber)} />
   </div>
@@ -45,11 +45,11 @@
     <time datetime={`PT${player.track.duration}S`}>{formatTime(player.track.duration)}</time>
   </div>
   <div class="transport">
-    <button onclick={() => player.step(-1)} aria-label="Previous track"><Icon name="previous" /></button>
-    <button class="play" onclick={player.toggle} aria-label={player.playing ? 'Pause' : 'Play'}>
+    <button disabled={!player.tracks.length} onclick={() => player.step(-1)} aria-label="Previous track"><Icon name="previous" /></button>
+    <button disabled={!player.tracks.length} class="play" onclick={player.toggle} aria-label={player.playing ? 'Pause' : 'Play'}>
       {#key player.playing}<span><Icon name={player.playing ? 'pause' : 'play'} /></span>{/key}
     </button>
-    <button onclick={() => player.step(1)} aria-label="Next track"><Icon name="next" /></button>
+    <button disabled={!player.tracks.length} onclick={() => player.step(1)} aria-label="Next track"><Icon name="next" /></button>
     <label class="volume">volume
       <Slider label="Volume" value={player.volume} change={player.setVolume} />
       <span>{String(player.volume).padStart(2, '0')}</span>
@@ -74,7 +74,7 @@
   .now div { flex: 1; min-width: 0; }
   h1 { font: 700 24px/1.1 var(--display-font); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .now p, .now > span, .times, .volume { color: var(--soft); }
-  .now p { margin-top: 3px; }
+  .now p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
   .wave { position: relative; height: 52px; overflow: clip; overflow-clip-margin: 8px; }
   .bars { position: absolute; inset: 0; color: var(--rule); }
   .bars svg { height: 100%; width: 100%; }

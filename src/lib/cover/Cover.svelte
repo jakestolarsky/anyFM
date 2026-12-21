@@ -4,8 +4,10 @@
   import type { Scene } from '#lib/scenes/scene.svelte.js';
   import type { Color } from '#lib/theme/palettes.js';
 
-  let { trackIndex, scene, ramp, dither, color, playing, showScenes }: {
+  let { trackIndex, coverArt, artist, scene, ramp, dither, color, playing, showScenes }: {
     trackIndex: number;
+    coverArt?: string;
+    artist: string;
     scene: Scene;
     ramp: Color[];
     dither: boolean;
@@ -17,10 +19,11 @@
   let canvas: HTMLCanvasElement;
   let fontsReady = $state(false);
   let reducedMotion = $state(false);
-  let cached: { index: number; fonts: boolean; image: ImageData } | undefined;
+  let artwork = $state.raw<ImageData>();
   let displayed: ImageData | undefined;
   let previous: ImageData | undefined;
-  let previousKey = '';
+  let previousInput: ImageData | undefined;
+  let previousRevision = -1;
   let transitionStart = 0;
   let motionTime = 0;
 
@@ -41,11 +44,32 @@
   });
 
   $effect(() => {
+    const source = document.createElement('canvas');
+    source.width = source.height = coverSize;
+    const context = source.getContext('2d');
+    if (!context) return;
+    const index = trackIndex;
+    const label = artist;
+    if (!coverArt) {
+      if (fontsReady) artwork = demoCover(context, index, label);
+      return;
+    }
+    const image = new Image();
+    image.onload = () => {
+      context.drawImage(image, 0, 0, coverSize, coverSize);
+      artwork = context.getImageData(0, 0, coverSize, coverSize);
+    };
+    image.onerror = () => { artwork = demoCover(context, index, label); };
+    image.src = '/api/cover/' + encodeURIComponent(coverArt);
+    return () => { image.onload = image.onerror = null; };
+  });
+
+  $effect(() => {
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    const index = trackIndex;
-    const fonts = fontsReady;
+    if (!artwork) return;
+    const input = artwork;
     const effects = scene.raster;
     const colors = ramp;
     const useDither = dither;
@@ -54,19 +78,10 @@
     const moving = playing && useDither && !reduced && Boolean(
       effects.wow || effects.grain || effects.fog || effects.crowd || effects.rain || effects.wave
     );
-    const key = `${index}:${scene.revision}`;
-
-    if (!cached || cached.index !== index || cached.fonts !== fonts) {
-      const source = document.createElement('canvas');
-      source.width = source.height = coverSize;
-      const sourceContext = source.getContext('2d', { willReadFrequently: true });
-      if (!sourceContext) return;
-      cached = { index, fonts, image: demoCover(sourceContext, index) };
-    }
-    const input = cached.image;
-    if (key !== previousKey) {
+    if (input !== previousInput || scene.revision !== previousRevision) {
       previous = displayed;
-      previousKey = key;
+      previousInput = input;
+      previousRevision = scene.revision;
       transitionStart = performance.now();
     }
     if (reduced) previous = undefined;

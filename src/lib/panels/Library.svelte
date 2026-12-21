@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { formatTime, playlists, stations, tracks } from '#lib/player/demo.js';
+  import { formatTime, playlists as examples, stations } from '#lib/player/demo.js';
   import type { Player } from '#lib/player/player.svelte.js';
   import Icon from '#lib/ui/Icon.svelte';
   import SlideTabs from '#lib/ui/SlideTabs.svelte';
   import type { Shell } from './shell.svelte.js';
 
   let { player, shell }: { player: Player; shell: Shell } = $props();
+  const library = $derived(player.library);
   const sources = [{ label: 'Playlists', value: 'playlists' }, { label: 'Radio', value: 'radio' }] as const;
 </script>
 
@@ -23,8 +24,8 @@
   <div class={['sources', { radio: shell.libraryMode === 'radio' }]}>
     <div class="source-track">
       <div class="rows playlists scroll" aria-label="Playlists" inert={shell.libraryMode !== 'playlists'}>
-        {#each playlists as item, index (item.name)}
-          <button onclick={() => player.selectPlaylist(index)} aria-pressed={player.playlist === index}>
+        {#each library.playlists as item, index (item.id)}
+          <button onclick={() => player.selectPlaylist(index)} aria-pressed={!player.station && library.selected === index}>
             <span>{item.name}</span><i>{item.count}</i>
           </button>
         {/each}
@@ -40,22 +41,24 @@
   </div>
   <div class="caption">
     <b>{player.station ? 'On air' : 'Tracks'}</b>
-    <span>{player.station?.name ?? playlists[player.playlist].name}</span>
+    <span>{player.station?.name ?? library.playlists[library.selected]?.name ?? ''}</span>
   </div>
   {#if player.station}
     <div class="on-air scroll">
       <b>{player.station.frequency}</b>
-      <p>This station plays non-stop from the playlist <em>{playlists[player.station.playlist].name}</em>. You tune in mid-track, like real radio.</p>
+      <p>This station plays non-stop from the playlist <em>{examples[player.station.playlist].name}</em>. You tune in mid-track, like real radio.</p>
       <p>Pick a playlist to get back to the track list.</p>
     </div>
   {:else}
     <div class="rows tracks scroll" aria-label="Tracks">
-      {#each tracks as track, index (track.title)}
+      {#each library.tracks as track, index}
         <button onclick={() => player.playTrack(index)} aria-pressed={player.trackIndex === index}>
           <i>{String(index + 1).padStart(2, '0')}</i>
           <span>{track.title}<small>{track.artist}</small></span>
           <time datetime={`PT${track.duration}S`}>{formatTime(track.duration)}</time>
         </button>
+      {:else}
+        <p role="status">{library.status}</p>
       {/each}
     </div>
   {/if}
@@ -91,6 +94,7 @@
   .on-air b { display: block; font: 800 46px/1 var(--display-font); color: var(--ink); }
   .on-air p { margin-top: 10px; color: var(--soft); max-width: 30ch; }
   .on-air em { font-style: normal; color: var(--text); }
+  .tracks p { padding: 6px 12px; color: var(--soft); }
   .rows button { display: grid; width: 100%; gap: 8px; align-items: baseline; padding: 6px 12px; border-top: 1px dotted var(--rule); }
   .rows button:first-child { border-top: 0; }
   .rows button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
@@ -118,7 +122,8 @@
     .heading { display: none; }
     .sources { height: 232px; }
     .tracks, .on-air { flex: none; }
-    .rows button { padding: 10px 12px; }
+    .tracks p { padding: 6px 12px; color: var(--soft); }
+  .rows button { padding: 10px 12px; }
     .caption { margin-top: 6px; }
   }
 </style>

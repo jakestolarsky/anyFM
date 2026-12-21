@@ -84,10 +84,10 @@
     <Library {player} {shell} />
     <Deck {player} {scene} {shell} ramp={theme.colors.ramp} showScenes={() => show('scenes')} />
     <ScenePanel {scene} {shell} ramp={theme.colors.ramp} />
-    <Settings {shell} {theme} />
+    <Settings {shell} {theme} {player} />
     <div class="dock" inert={shell.settingsOpen}>
       <span><b>{player.track.title}</b>{player.track.artist}</span>
-      <button onclick={player.toggle} aria-label={player.playing ? 'Pause' : 'Play'}>
+      <button disabled={!player.tracks.length} onclick={player.toggle} aria-label={player.playing ? 'Pause' : 'Play'}>
         <Icon name={player.playing ? 'pause' : 'play'} />
       </button>
     </div>

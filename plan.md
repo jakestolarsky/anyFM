@@ -45,7 +45,7 @@ Navidrome (separate server, e.g. http://192.168.x.x:4533)
 
 | Route | What it does | Subsonic API |
 |---|---|---|
-| `GET /api/playlists` | list of playlists | `getPlaylists` |
+| `GET /api/playlists` | list of playlists, plus All tracks if none contain music | `getPlaylists`, paginated `search3` for the fallback |
 | `GET /api/playlists/[id]` | tracks of a playlist | `getPlaylist` |
 | `GET /api/stream/[id]` | track stream with `Range` support | `stream` |
 | `GET /api/cover/[id]` | cover art (small, e.g. 256 px) | `getCoverArt` |
