@@ -16,7 +16,7 @@ Order of authority when they conflict: the owner's instruction, then the referen
 
 ## Repository status
 
-As of December 21, 2026 the repository holds only documents and the reference. There is no app code yet. Work starts at stage 0 in `plan.md`.
+Stage 0 is in progress. The SvelteKit 3 skeleton, Node adapter, TypeScript setup, and npm lockfile are in place. Porting the interface to components on fake data is still part of stage 0.
 
 When you finish a stage, update this section: which stage is done and what actually exists.
 
@@ -73,9 +73,8 @@ Most common mistakes:
 
 ## Commands
 
-Available after stage 0. Write the exact commands here once `package.json` exists.
-
 ```
+npm ci             install the locked dependencies
 npm run dev        development server
 npm run check      types and Svelte checks
 npm run build      production build
