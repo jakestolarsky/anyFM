@@ -11,14 +11,41 @@
 
   let { player, shell, scene, ramp, showScenes }: { player: Player; shell: Shell; scene: Scene; ramp: Color[]; showScenes: () => void } = $props();
 
-  const bars = Array.from({ length: 120 }, (_, index) =>
+  const demo = Array.from({ length: 120 }, (_, index) =>
     8 + Math.abs(Math.sin(index * .37) * Math.sin(index * .11 + 1) * .9 + Math.sin(index * 1.7) * .18) * 42
   );
-  const progress = $derived(player.position / (player.track.duration || 1));
+  const flat = Array<number>(120).fill(2);
+  let waveform = $state.raw<number[]>(flat);
+  const bars = $derived(player.track.id ? waveform : player.tracks.length ? demo : flat);
+  $effect(() => {
+    const id = player.track.id;
+    waveform = flat;
+    if (!id) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/peaks/' + encodeURIComponent(id), { signal });
+        if (!response.ok) return;
+        const peaks: number[] = await response.json();
+        if (signal.aborted || !peaks.length) return;
+        const scale = 48 / Math.max(0.01, ...peaks);
+        waveform = flat.map((_, i) => {
+          const start = Math.floor(i * peaks.length / flat.length);
+          const end = Math.floor((i + 1) * peaks.length / flat.length);
+          return 2 + scale * Math.max(...peaks.slice(start, end));
+        });
+      } catch {
+        // Seeking remains available if waveform generation fails.
+      }
+    }, 180);
+    return () => { clearTimeout(timer); controller.abort(); };
+  });
+  const progress = $derived(player.position / (player.duration || 1));
   const trackNumber = $derived(String(player.tracks.length ? player.trackIndex + 1 : 0).padStart(2, '0'));
 </script>
 
-{#snippet waveform()}
+{#snippet drawBars()}
   <svg viewBox="0 0 600 54" preserveAspectRatio="none" aria-hidden="true">
     {#each bars as height, index}
       <rect x={index * 5} y={(54 - height) / 2} width="3" {height} />
@@ -29,20 +56,20 @@
 <section class="deck" aria-label="Player" inert={shell.settingsOpen}>
   <div class="art"><Cover trackIndex={player.trackIndex} coverArt={player.track.coverArt} artist={player.track.artist} {scene} {ramp} dither={shell.dither} color={shell.coverColor} playing={player.playing} {showScenes} /></div>
   <div class="now">
-    <div><h1>{player.track.title}</h1><p>{player.track.artist}</p></div>
+    <div><h1>{player.track.title}</h1><p aria-live="polite">{player.failure || player.track.artist}</p></div>
     <span>{trackNumber} / {String(player.tracks.length).padStart(2, '0')}</span>
   </div>
   <div class="wave" style:--progress={progress}>
-    <div class="bars">{@render waveform()}</div>
-    <div class="bars played">{@render waveform()}</div>
+    <div class="bars">{@render drawBars()}</div>
+    <div class="bars played">{@render drawBars()}</div>
     <i class="cursor" aria-hidden="true"></i>
-    <input type="range" disabled={!player.track.duration} min="0" max={player.track.duration} step="any"
+    <input type="range" disabled={!player.duration} min="0" max={player.duration} step="any"
       value={player.position} aria-label="Track position" aria-valuetext={formatTime(player.position)}
       oninput={(event) => player.seek(event.currentTarget.valueAsNumber)} />
   </div>
   <div class="times">
     <time datetime={`PT${Math.floor(player.position)}S`}>{formatTime(player.position)}</time>
-    <time datetime={`PT${player.track.duration}S`}>{formatTime(player.track.duration)}</time>
+    <time datetime={`PT${player.duration}S`}>{formatTime(player.duration)}</time>
   </div>
   <div class="transport">
     <button disabled={!player.tracks.length} onclick={() => player.step(-1)} aria-label="Previous track"><Icon name="previous" /></button>

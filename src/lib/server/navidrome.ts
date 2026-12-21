@@ -4,7 +4,10 @@ import { NAVIDROME_URL, NAVIDROME_USER, NAVIDROME_PASSWORD } from '$app/env/priv
 
 export const configured = Boolean(NAVIDROME_URL || NAVIDROME_USER || NAVIDROME_PASSWORD);
 
-export async function request(method: 'getPlaylists' | 'getPlaylist' | 'getCoverArt' | 'search3', id?: string, offset = 0) {
+type Method = 'getPlaylists' | 'getPlaylist' | 'getCoverArt' | 'search3' | 'stream';
+type Options = { offset?: number; range?: string | null; signal?: AbortSignal };
+
+export async function request(method: Method, id?: string, options: Options = {}) {
   if (!NAVIDROME_URL || !NAVIDROME_USER || !NAVIDROME_PASSWORD || !URL.canParse(NAVIDROME_URL)) {
     error(503, 'Check the Navidrome configuration.');
   }
@@ -22,18 +25,39 @@ export async function request(method: 'getPlaylists' | 'getPlaylist' | 'getCover
     url.searchParams.set('artistCount', '0');
     url.searchParams.set('albumCount', '0');
     url.searchParams.set('songCount', '500');
-    url.searchParams.set('songOffset', String(offset));
+    url.searchParams.set('songOffset', String(options.offset ?? 0));
   }
   if (method === 'getCoverArt') url.searchParams.set('size', '256');
 
-  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(12000) })
-    .catch(() => error(502, 'Cannot reach Navidrome.'));
+  const headers = new Headers();
+  if (method === 'stream') {
+    url.searchParams.set('format', 'raw');
+    headers.set('Accept-Encoding', 'identity');
+    if (options.range) headers.set('Range', options.range);
+  }
+  // Limit time to the first response without cutting off a playing track.
+  const timeout = new AbortController();
+  const timer = method === 'stream' ? setTimeout(() => timeout.abort(), 12000) : undefined;
+  const signal = method === 'stream'
+    ? options.signal ? AbortSignal.any([timeout.signal, options.signal]) : timeout.signal
+    : AbortSignal.timeout(12000);
+  const response = await fetch(url, { redirect: 'error', headers, signal })
+    .catch(() => error(502, 'Cannot reach Navidrome.'))
+    .finally(() => clearTimeout(timer));
+  if (method === 'stream') {
+    if (response.status === 416) return response;
+    const type = response.headers.get('content-type') ?? '';
+    if (!/^(audio\/|application\/(ogg|octet-stream)|video\/mp4)/i.test(type)) {
+      await response.body?.cancel();
+      error(502, 'Track unavailable.');
+    }
+  }
   if (!response.ok) error(502, 'Navidrome request failed.');
   return response;
 }
 
 export async function metadata(method: 'getPlaylists' | 'getPlaylist' | 'search3', id?: string, offset = 0) {
-  const response = await request(method, id, offset);
+  const response = await request(method, id, { offset });
   const body = await response.json().catch(() => null);
   const data = body?.['subsonic-response'];
   if (data?.status !== 'ok') {

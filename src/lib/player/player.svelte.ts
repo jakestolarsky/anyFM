@@ -1,4 +1,5 @@
 import { stations, tracks as samples } from './demo.js';
+import { bindMediaKeys } from './media-session.js';
 import { createLibrary, type Track } from './library.svelte.js';
 
 export function createPlayer(rate: () => number) {
@@ -13,35 +14,140 @@ export function createPlayer(rate: () => number) {
   const tracks = $derived<Track[]>(station ? samples : library.tracks);
   const track = $derived(tracks[trackIndex] ?? { title: library.status, artist: '', duration: 0 });
 
-  function select(index: number) {
-    trackIndex = index;
-    position = 0;
+  let audio: HTMLAudioElement;
+  let loadedId: string | undefined;
+  let measured = $state(0);
+  let failure = $state('');
+  const duration = $derived(measured || track.duration);
+
+  function reset() {
+    playing = false;
+    position = measured = 0;
+    failure = '';
+    if (loadedId) {
+      loadedId = undefined;
+      navigator.mediaSession?.setPositionState?.();
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
   }
 
-  function advance(direction: -1 | 1) {
+  function prepare() {
+    if (!track.id || (loadedId === track.id && !audio.error)) return;
+    loadedId = track.id;
+    audio.src = '/api/stream/' + encodeURIComponent(track.id);
+    audio.volume = volume / 100;
+  }
+
+  function play() {
     if (!tracks.length) return;
-    select((trackIndex + direction + tracks.length) % tracks.length);
+    failure = '';
+    playing = true;
+    if (!track.id) return;
+    prepare();
+    const id = loadedId;
+    void audio.play().catch((reason) => {
+      if (id !== loadedId || reason.name === 'AbortError') return;
+      playing = false;
+      failure = 'Cannot play this track. Try again.';
+    });
+  }
+
+  function pause() {
+    playing = false;
+    if (loadedId) audio.pause();
+  }
+
+  function seek(seconds: number) {
+    if (!tracks.length || !Number.isFinite(seconds)) return;
+    position = Math.min(Math.max(seconds, 0), duration);
+    if (track.id) {
+      prepare();
+      audio.currentTime = position;
+    }
+  }
+
+  function select(index: number, start: boolean) {
+    reset();
+    trackIndex = index;
+    if (start) play();
+  }
+
+  function advance(direction: -1 | 1, start = playing) {
+    if (tracks.length) select((trackIndex + direction + tracks.length) % tracks.length, start);
   }
 
   $effect(() => {
-    if (!playing) return;
+    audio = new Audio();
+    audio.onplay = () => { if (loadedId && !audio.paused) playing = true; };
+    audio.onpause = () => { if (loadedId && audio.paused) playing = false; };
+    audio.onended = () => { if (loadedId && audio.ended) advance(1, true); };
+    audio.ondurationchange = () => {
+      if (loadedId && Number.isFinite(audio.duration)) measured = audio.duration;
+    };
+    audio.ontimeupdate = () => { if (loadedId) position = audio.currentTime; };
+    audio.onseeked = () => {
+      if (loadedId && Number.isFinite(audio.duration) && audio.duration > 0) {
+        navigator.mediaSession?.setPositionState?.({
+          duration: audio.duration, position: Math.min(audio.currentTime, audio.duration),
+          playbackRate: audio.playbackRate
+        });
+      }
+    };
+    audio.onerror = () => {
+      if (loadedId && audio.error) {
+        playing = false;
+        failure = 'Cannot play this track. Try again.';
+      }
+    };
+    const cleanup = bindMediaKeys({
+      play, pause, stop: () => { pause(); seek(0); },
+      nexttrack: () => advance(1), previoustrack: () => advance(-1),
+      seekto: ({ seekTime }) => seek(seekTime ?? position),
+      seekforward: ({ seekOffset }) => seek(position + (seekOffset ?? 10)),
+      seekbackward: ({ seekOffset }) => seek(position - (seekOffset ?? 10))
+    });
+    return () => { reset(); cleanup?.(); };
+  });
 
+  $effect(() => {
+    const session = navigator.mediaSession;
+    if (!session) return;
+    session.metadata = track.id ? new MediaMetadata({
+      title: track.title, artist: track.artist,
+      artwork: track.coverArt ? [{ src: '/api/cover/' + encodeURIComponent(track.coverArt) }] : []
+    }) : null;
+  });
+
+  $effect(() => {
+    const session = navigator.mediaSession;
+    if (!session) return;
+    session.playbackState = !track.id ? 'none' : playing ? 'playing' : 'paused';
+  });
+
+  $effect(() => {
+    if (!playing) return;
+    const real = Boolean(track.id);
     let frame: number;
     let previous = performance.now();
-
     function tick(now: number) {
-      position += Math.min((now - previous) / 1000, 0.1) * rate();
-      previous = now;
-      if (position >= track.duration) advance(1);
+      if (real) position = audio.currentTime;
+      else {
+        position += Math.min((now - previous) / 1000, 0.1) * rate();
+        previous = now;
+        if (position >= duration) advance(1);
+      }
       frame = requestAnimationFrame(tick);
     }
-
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   });
 
   return {
     get track() { return track; },
+    get duration() { return duration; },
+    get failure() { return failure; },
     get trackIndex() { return trackIndex; },
     get position() { return position; },
     get volume() { return volume; },
@@ -52,33 +158,31 @@ export function createPlayer(rate: () => number) {
     get stationIndex() { return stationIndex; },
     get source() { return source; },
     selectPlaylist(index?: number) {
-      playing = false;
       stationIndex = null;
-      select(0);
+      select(0, false);
       void library.load(index);
     },
     tune(index: number) {
       stationIndex = index;
-      select((index * 3 + 2) % tracks.length);
+      select((index * 3 + 2) % tracks.length, false);
       position = Math.round(track.duration * (.25 + .12 * index));
       playing = true;
     },
     playTrack(index: number) {
       stationIndex = null;
-      select(index);
-      playing = true;
+      select(index, true);
     },
     toggle() {
-      if (tracks.length) playing = !playing;
+      if (playing) pause();
+      else play();
     },
     step(direction: -1 | 1) {
       advance(direction);
     },
-    seek(seconds: number) {
-      position = Math.min(Math.max(seconds, 0), track.duration);
-    },
+    seek,
     setVolume(value: number) {
       volume = value;
+      audio.volume = volume / 100;
     }
   };
 }

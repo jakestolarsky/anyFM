@@ -16,7 +16,7 @@ Order of authority when they conflict: the owner's instruction, then the referen
 
 ## Repository status
 
-Stages 0 and 1 are complete. The responsive interface loads real Navidrome playlists, tracks and dithered covers through server routes. If all playlists are empty or absent, the library also shows All tracks. Without server credentials it uses demo data. Playback, the waveform, radio and local folders are simulated. Stage 2 adds streaming and playback.
+Stages 0–2 are complete. The responsive interface loads real Navidrome playlists, tracks and dithered covers through server routes. If all playlists are empty or absent, the library also shows All tracks. Without server credentials it uses demo data. The player streams original files with byte ranges, exposes Media Session controls and displays cached FFmpeg waveforms. Radio and local folders are simulated. Stage 3 adds Web Audio effects.
 
 When you finish a stage, update this section: which stage is done and what actually exists.
 
