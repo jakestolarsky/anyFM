@@ -100,6 +100,7 @@ Labels are written in plain sentence case: "scene amount", "volume", "No effect"
 - The left panel chooses where the music comes from. The center only plays. The right only sets the scene. Do not mix these roles.
 - Both side panels collapse to a 36 px rail with a vertical label. Keys `[` and `]`.
 - Settings cover the three panels; the top bar stays. `Esc` closes them too.
+- Sound credits appears as a collapsed disclosure below Local files in Music. It uses the same bordered group as the rest of Music and lists recording sources, authors and licenses when opened.
 
 ### Phone (up to 900 px)
 

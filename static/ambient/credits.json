@@ -1,0 +1,104 @@
+{
+  "rain": {
+    "file": "rain.flac",
+    "title": "rain ambience",
+    "author": "alex36917",
+    "source": "https://freesound.org/s/524605/",
+    "license": "CC BY 4.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/rain.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "editor": "Porrumentzio",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "storm": {
+    "file": "storm.flac",
+    "title": "Infinite Storm.wav",
+    "author": "digifishmusic",
+    "source": "https://freesound.org/s/41739/",
+    "license": "CC BY 4.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/storm.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "editor": "Porrumentzio",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "wind": {
+    "file": "wind.flac",
+    "title": "Wind blowing in a field in Texas, USA",
+    "author": "felix.blume",
+    "source": "https://freesound.org/s/217506/",
+    "license": "CC0 1.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/wind.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "editor": "Porrumentzio",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "waves": {
+    "file": "waves.flac",
+    "title": "oceanwavescrushing.wav",
+    "author": "Luftrum",
+    "source": "https://freesound.org/s/48412/",
+    "license": "CC BY 4.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/waves.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "editor": "Porrumentzio",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "stream": {
+    "file": "stream.flac",
+    "title": "stream2.wav",
+    "author": "gluckose",
+    "source": "https://freesound.org/s/333987/",
+    "license": "CC0 1.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/stream.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "birds": {
+    "file": "birds.flac",
+    "title": "WoodThrushinMorningShawneeForestMay272012.wav",
+    "author": "kvgarlic",
+    "source": "https://freesound.org/s/156826/",
+    "license": "CC0 1.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/birds.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "editor": "Porrumentzio",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "night": {
+    "file": "night.flac",
+    "title": "Crickets Chirping At Night",
+    "author": "Lisa Redfern",
+    "source": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html",
+    "license": "Public domain",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/summer-night.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping."
+  },
+  "train": {
+    "file": "train.flac",
+    "title": "Train",
+    "author": "SDLx",
+    "source": "https://freesound.org/s/259988/",
+    "license": "CC BY 3.0",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/train.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "crowd": {
+    "file": "crowd.flac",
+    "title": "Restaurant Ambiance",
+    "author": "stephan",
+    "source": "https://soundbible.com/1664-Restaurant-Ambiance.html",
+    "license": "Public domain",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/coffee-shop.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping."
+  },
+  "fire": {
+    "file": "fire.flac",
+    "title": "Fireplace",
+    "author": "ezwa",
+    "source": "https://soundbible.com/1543-Fireplace.html",
+    "license": "Public domain",
+    "recording": "https://github.com/rafaelmardojai/blanket/blob/89a0c289efc2fb3a6c0f302166011fb90798211e/data/resources/sounds/fireplace.ogg",
+    "changes": "Trimmed, downmixed to mono, level-matched, peak-limited where needed and crossfaded for looping."
+  }
+}

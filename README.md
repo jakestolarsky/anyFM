@@ -15,11 +15,13 @@ Install FFmpeg on the server for waveforms (on macOS, run `brew install ffmpeg`)
 
 ## Scene audio
 
-Start a Navidrome track and select a scene. Scene amount blends the original sound with the filtered signal, reverb and delay. Set it to zero or choose No effect to hear the original. The master volume affects both paths. With Link pitch to tempo enabled, changing speed changes pitch like a tape machine. Turn the link off to change pitch and tempo independently. Pitch wobble adds a slow pitch variation. Scene amount scales all three controls. Ambient layers are still simulated.
+Start a Navidrome track and select a scene. Scene amount blends the original sound with the filtered signal, reverb and delay. Set it to zero or choose No effect to hear the original. The master volume affects both paths. With Link pitch to tempo enabled, changing speed changes pitch like a tape machine. Turn the link off to change pitch and tempo independently. Pitch wobble adds a slow pitch variation. Scene amount scales all three controls. Ambience tiles layer recordings over Navidrome playback. Each tile has its own level, and Scene amount and the master volume scale the mix. Pause fades out the loops. Recordings load the first time a tile plays, and Settings → Music → Sound credits lists their sources and licenses.
 
 Independent pitch correction loads SoundTouchJS 2.1.1 (MPL-2.0) on demand. Use HTTPS or localhost for AudioWorklet support. If the processor cannot load, playback continues with the browser’s native pitch preservation and a message in the player.
 
 To run the offline audio checks, open the development app and enter `await import('/src/lib/audio/engine.test.ts')` in the browser console after a fresh load. The checks render test signals without playing them through the speakers. For the device check, play a track in Safari on an iPhone, select Canyon, lock the screen, and check that music and echoes continue. Check pause and resume from the lock screen, then unlock and switch to No effect.
+
+Run `node tests/ambience.mjs` with FFmpeg to check that the recordings match the credits, stay within the intended level range and wrap smoothly.
 
 ## Navidrome
 

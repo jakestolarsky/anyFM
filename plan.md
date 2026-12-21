@@ -246,7 +246,7 @@ The other ten are recordings. Three sources, in the order worth trying:
 
 Requirements for a loop file: 30 to 60 s, mono or stereo, no audible seam at the end (crossfade the start into the end in Audacity if needed), and levels matched between sounds. Files go to `static/ambient/`, and their list with authors and licenses goes to `static/ambient/credits.json`.
 
-A sound is loaded only when its tile is first turned on.
+Recordings use mono FLAC to preserve sample continuity at the loop point. A recording loads on first audible use and its decoded buffer is reused. The ambience mix follows Scene amount, master volume and music playback.
 
 ## 6. Cover
 

@@ -27,6 +27,10 @@ export function createPlayer(scene: Scene) {
     engine?.volume(playing && track.id ? volume / 100 : 0);
   });
 
+  $effect(() => {
+    engine?.ambience(scene.params, scene.revision, playing && Boolean(track.id));
+  });
+
   let loadedId: string | undefined;
   let measured = $state(0);
   let failure = $state('');
