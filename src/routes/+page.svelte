@@ -17,7 +17,7 @@
 
   const shell = createShell();
   const scene = createScene();
-  const player = createPlayer(() => scene.rate);
+  const player = createPlayer(scene);
   const theme = createTheme();
   const views = [
     { label: 'Player', value: 'player' },

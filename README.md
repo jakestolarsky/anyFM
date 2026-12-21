@@ -13,6 +13,12 @@ Open http://localhost:5173. Without server credentials, anyFM uses the demo libr
 
 Install FFmpeg on the server for waveforms (on macOS, run `brew install ffmpeg`). The first visit to a track decodes a separate copy of the stream in the background. The server caches only the 200 peak values in `/data/peaks` or locally in `.cache/peaks` when `/data` is absent. Playback and seeking still work without FFmpeg. The browser must support the original file format.
 
+## Scene audio
+
+Start a Navidrome track and select a scene. Scene amount blends the original sound with the filtered signal, reverb and delay. Set it to zero or choose No effect to hear the original. The master volume affects both paths. Pitch, tempo, wobble and ambient layers are still visual controls.
+
+To run the offline audio checks, open the development app and enter `await import('/src/lib/audio/engine.test.ts')` in the browser console after a fresh load. The checks render test signals without playing them through the speakers. For the device check, play a track in Safari on an iPhone, select Canyon, lock the screen, and check that music and echoes continue. Check pause and resume from the lock screen, then unlock and switch to No effect.
+
 ## Navidrome
 
 Set these variables in the server environment or in a local, untracked `.env` file and restart the server.

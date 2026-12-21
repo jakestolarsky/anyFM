@@ -1,8 +1,10 @@
+import { createEngine } from '#lib/audio/engine.js';
+import type { Scene } from '#lib/scenes/scene.svelte.js';
 import { stations, tracks as samples } from './demo.js';
 import { bindMediaKeys } from './media-session.js';
 import { createLibrary, type Track } from './library.svelte.js';
 
-export function createPlayer(rate: () => number) {
+export function createPlayer(scene: Scene) {
   const library = createLibrary();
   let stationIndex = $state<number | null>(null);
   const station = $derived(stationIndex === null ? null : stations[stationIndex]);
@@ -15,6 +17,16 @@ export function createPlayer(rate: () => number) {
   const track = $derived(tracks[trackIndex] ?? { title: library.status, artist: '', duration: 0 });
 
   let audio: HTMLAudioElement;
+  let engine = $state.raw<ReturnType<typeof createEngine>>();
+
+  $effect(() => {
+    engine?.update(scene.params, scene.revision);
+  });
+
+  $effect(() => {
+    engine?.volume(playing && track.id ? volume / 100 : 0);
+  });
+
   let loadedId: string | undefined;
   let measured = $state(0);
   let failure = $state('');
@@ -37,7 +49,6 @@ export function createPlayer(rate: () => number) {
     if (!track.id || (loadedId === track.id && !audio.error)) return;
     loadedId = track.id;
     audio.src = '/api/stream/' + encodeURIComponent(track.id);
-    audio.volume = volume / 100;
   }
 
   function play() {
@@ -46,6 +57,17 @@ export function createPlayer(rate: () => number) {
     playing = true;
     if (!track.id) return;
     prepare();
+    try {
+      engine ??= createEngine(audio);
+    } catch {
+      playing = false;
+      failure = 'Cannot start audio. Try again.';
+      return;
+    }
+    void engine.resume().catch(() => {
+      pause();
+      failure = 'Cannot start audio. Try again.';
+    });
     const id = loadedId;
     void audio.play().catch((reason) => {
       if (id !== loadedId || reason.name === 'AbortError') return;
@@ -108,7 +130,7 @@ export function createPlayer(rate: () => number) {
       seekforward: ({ seekOffset }) => seek(position + (seekOffset ?? 10)),
       seekbackward: ({ seekOffset }) => seek(position - (seekOffset ?? 10))
     });
-    return () => { reset(); cleanup?.(); };
+    return () => { reset(); cleanup?.(); engine?.close(); };
   });
 
   $effect(() => {
@@ -134,7 +156,7 @@ export function createPlayer(rate: () => number) {
     function tick(now: number) {
       if (real) position = audio.currentTime;
       else {
-        position += Math.min((now - previous) / 1000, 0.1) * rate();
+        position += Math.min((now - previous) / 1000, 0.1) * scene.rate;
         previous = now;
         if (position >= duration) advance(1);
       }
@@ -182,7 +204,6 @@ export function createPlayer(rate: () => number) {
     seek,
     setVolume(value: number) {
       volume = value;
-      audio.volume = volume / 100;
     }
   };
 }
