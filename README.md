@@ -76,6 +76,14 @@ git push origin refs/tags/v0.1.0
 
 The [release workflow](.github/workflows/release-image.yml) builds `linux/amd64` and `linux/arm64`, publishes `ghcr.io/jakestolarsky/anyfm:0.1.0`, and creates GitHub release notes. The highest stable tag also updates `latest` so Arcane can detect the new digest. Use a new version for each release.
 
+If an existing tag did not start a run, dispatch the release workflow without moving the tag. Run this with GitHub CLI authenticated for repository writes.
+
+```sh
+gh api repos/jakestolarsky/anyFM/dispatches --input - <<'JSON'
+{"event_type":"publish-image","client_payload":{"tag":"v0.1.0"}}
+JSON
+```
+
 ## Production build
 
 Run the type check and start the production build locally with these commands.
