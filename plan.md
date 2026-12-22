@@ -269,61 +269,11 @@ The "Cover color" slider and the "Cover dithering" switch work as in the referen
 
 ## 8. Docker and Arcane
 
-**Dockerfile** (two stages; `ffmpeg` is needed for the waveform):
+The two-stage `Dockerfile` builds anyFM with Node 22 and runs it as the unprivileged `node` user. The runtime includes FFmpeg for the waveform. The Compose project mounts a named volume at `/data` for Navidrome settings and waveform peaks.
 
-```dockerfile
-FROM node:22-alpine AS build
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
+Use the registry image in Arcane. A stable Git tag such as `v0.1.0` triggers GitHub Actions to publish the versioned image for `linux/amd64` and `linux/arm64` and create a GitHub Release. The highest stable Git tag also updates the `latest` alias after its image builds. Ordinary branch pushes leave the alias alone.
 
-FROM node:22-alpine
-RUN apk add --no-cache ffmpeg
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit dev
-COPY --from=build /app/build ./build
-ENV NODE_ENV=production
-EXPOSE 3000
-VOLUME /data
-CMD ["node", "build"]
-```
-
-The `node:22-alpine` image must provide Node 22.17 or newer.
-
-**compose.yaml:**
-
-```yaml
-services:
-  anyfm:
-    image: anyfm:latest
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      NAVIDROME_URL: http://192.168.x.x:4533
-      NAVIDROME_USER: your_login
-      NAVIDROME_PASSWORD: ${NAVIDROME_PASSWORD}
-      ORIGIN: https://your-domain
-      DATA_DIR: /data
-    volumes:
-      - anyfm-data:/data
-    restart: unless-stopped
-
-volumes:
-  anyfm-data:
-```
-
-`ORIGIN` is the app's public address. `adapter-node` reads it at startup unless `paths.origin` is set in `vite.config.js`.
-
-**Deploying in Arcane, two routes:**
-
-- **A. Image from a registry.** GitHub Actions builds the image on every push and pushes it to GHCR. The Compose project in Arcane has only `image: ghcr.io/…/anyfm:latest`. Updating is "pull and redeploy". This route always works.
-- **B. Building on the server.** A project in Arcane connected to the Git repository, with `build: .` in Compose. Arcane describes Git sync for projects and building images from `build` declarations, but this has not been tested here. Before relying on it, check that your version has it.
-
-Keep the Navidrome password in Arcane variables or secrets, not in a file.
+The Compose file follows `latest` with Arcane’s digest strategy by default. Arcane can detect a changed digest and pull the new image while keeping the data volume. Set `ANYFM_IMAGE_TAG` to a specific release to pin the deployment or roll back. Choose whether Arcane applies updates automatically in its agent settings. Use `ORIGIN` for the URL users open and keep Navidrome credentials in Arcane variables or secrets.
 
 ## 9. Stages
 

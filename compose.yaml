@@ -1,0 +1,19 @@
+services:
+  anyfm:
+    image: ghcr.io/jakestolarsky/anyfm:${ANYFM_IMAGE_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "${ANYFM_PORT:-3000}:3000"
+    environment:
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+      NAVIDROME_URL: ${NAVIDROME_URL:-}
+      NAVIDROME_USER: ${NAVIDROME_USER:-}
+      NAVIDROME_PASSWORD: ${NAVIDROME_PASSWORD:-}
+    volumes:
+      - anyfm-data:/data
+    labels:
+      com.getarcaneapp.arcane.updater.strategy: digest
+
+volumes:
+  anyfm-data:

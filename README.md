@@ -54,6 +54,28 @@ Open a production build over HTTPS. On the machine running anyFM, you can also u
 
 After the first online visit, the installed app can reopen offline with its appearance settings and scene controls. Reconnect to load the library, play music and fetch artwork. Run `node tests/pwa.mjs` against the production server to check that it serves the manifest, icons and service worker.
 
+## Deploy with Arcane
+
+1. Create a Compose project in Arcane and paste [compose.yaml](compose.yaml). Its default image is `ghcr.io/jakestolarsky/anyfm:latest`.
+2. Set `ORIGIN` in the project environment to the exact URL you open, including its scheme and any port. Set `ANYFM_PORT` if port 3000 is taken. Give containers a Navidrome address they can reach, such as a LAN address or a Docker DNS name on a shared network.
+3. Deploy and connect in Settings, or supply `NAVIDROME_URL`, `NAVIDROME_USER` and `NAVIDROME_PASSWORD` through Arcane variables or secrets before deployment. Keep the project's `anyfm-data` volume across redeployments. It holds the server settings and waveform cache. The endpoint `/api/health` reports whether Navidrome is connected.
+4. If GHCR denies the pull, add `ghcr.io` in Arcane's Container Registries with a GitHub username and a classic PAT with `read:packages` and access to the package. GHCR initially creates packages as private even when the source repository is public.
+
+In Arcane, **Updates** shows when the image behind `latest` has changed. Use **Re-check Updates** on the project to check immediately. Apply the update there, or enable auto-updates for the container in the agent settings. See [Arcane’s update documentation](https://getarcane.app/docs/docker/auto-updates). Recreating the service keeps the volume. To pin or roll back, set `ANYFM_IMAGE_TAG` to a release such as `0.1.0` and redeploy.
+
+Keep the app on your trusted network or behind access control. Use an HTTPS address for PWA installation on other devices.
+
+### Publish a release
+
+Create an annotated stable Git tag on the commit to release, then push it.
+
+```sh
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin refs/tags/v0.1.0
+```
+
+The [release workflow](.github/workflows/release-image.yml) builds `linux/amd64` and `linux/arm64`, publishes `ghcr.io/jakestolarsky/anyfm:0.1.0`, and creates GitHub release notes. The highest stable tag also updates `latest` so Arcane can detect the new digest. Use a new version for each release.
+
 ## Production build
 
 Run the type check and start the production build locally with these commands.
