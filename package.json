@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker",
     "build": "vite build"
   },
   "devDependencies": {

@@ -45,6 +45,15 @@ The server stores the configuration in `/data/config.json` when `/data` exists a
 
 Run `node tests/library.mjs` against the development server with a populated library, cover art and FFmpeg to check metadata, covers, byte ranges and waveforms. Pass the server URL as an argument to check another instance.
 
+## Install anyFM
+
+Open a production build over HTTPS. On the machine running anyFM, you can also use http://localhost:3000.
+
+- In Chrome or Edge, choose the install icon in the address bar or use the browser’s install command.
+- On iPhone, open anyFM in Safari, tap Share, choose Add to Home Screen, and enable Open as Web App.
+
+After the first online visit, the installed app can reopen offline with its appearance settings and scene controls. Reconnect to load the library, play music and fetch artwork. Run `node tests/pwa.mjs` against the production server to check that it serves the manifest, icons and service worker.
+
 ## Production build
 
 Run the type check and start the production build locally with these commands.

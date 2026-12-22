@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "anyFM",
+  "short_name": "anyFM",
+  "description": "A Navidrome music player with audio scenes.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EAE4D0",
+  "theme_color": "#EAE4D0",
+  "icons": [
+    { "src": "icons/anyfm-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/anyfm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/anyfm-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

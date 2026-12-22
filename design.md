@@ -113,7 +113,7 @@ Turns on by itself when the window is at most 460 px wide and 600 px tall. A 340
 
 ## 6. Components
 
-**Mark.** A 24 px square: a solid band at the top, dithered pixels below. Accent color. Three frames swapped every 0.4 s, only while music plays. It does not rotate.
+**Mark.** The installed app uses the stationary mark in the Night palette on an opaque background. In the top bar, the mark is a 24 px square: a solid band at the top, dithered pixels below. Accent color. Three frames swapped every 0.4 s, only while music plays. It does not rotate.
 
 **Tab switch** (Playlists / Radio, Player / Scenes / Library). A 1 px outline; the selection is a block in the primary color, inset 3 px from the outline. On change the leading edge moves first and the trailing edge catches up. The block never leaves the outline.
 

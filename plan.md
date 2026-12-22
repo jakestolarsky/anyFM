@@ -260,9 +260,9 @@ The "Cover color" slider and the "Cover dithering" switch work as in the referen
 ## 7. PWA, phone, mini mode
 
 - `manifest.webmanifest`, icons, `display: standalone`.
-- The service worker caches only the interface and fonts. Not music and not covers.
+- The service worker caches the prerendered player page, interface bundles, fonts and install metadata. Media, ambience recordings and API responses always come from the network.
 - Media Session API: title, artist, cover, media keys.
-- HTTPS is required for installation: Caddy as a reverse proxy, or Tailscale.
+- Installation uses HTTPS, with localhost available for local testing. The app opens offline after an online visit to the production build.
 - Mini mode and the phone layout use the same CSS rules as the reference.
 
 **Risk: iPhone.** Safari can suspend Web Audio when the screen locks. Check this early (stage 3) on a real phone. If effects go silent in the background, the iPhone gets the native version from the earlier plan (Capacitor and a Swift plugin), and the PWA is used on desktop.

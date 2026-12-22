@@ -18,6 +18,7 @@ export function createLibrary() {
   let demo = $state(false);
   let loading = $state(true);
   let error = $state('');
+  let offline = false;
   let active: AbortController | undefined;
 
   async function load(index?: number) {
@@ -27,6 +28,7 @@ export function createLibrary() {
     selected = index ?? 0;
     loading = true;
     error = '';
+    offline = false;
     tracks = [];
     try {
       if (index === undefined) {
@@ -44,7 +46,12 @@ export function createLibrary() {
       if (signal.aborted) return;
       tracks = entries;
     } catch (reason) {
-      if (!signal.aborted) error = reason instanceof Error ? reason.message : 'Navidrome unavailable.';
+      if (!signal.aborted) {
+        offline = !navigator.onLine;
+        if (offline) error = 'Offline. Reconnect to play.';
+        else if (reason instanceof Error && !(reason instanceof TypeError)) error = reason.message;
+        else error = 'Navidrome unavailable.';
+      }
     } finally {
       if (!signal.aborted) loading = false;
     }
@@ -52,7 +59,12 @@ export function createLibrary() {
 
   $effect(() => {
     void load();
-    return () => active?.abort();
+    const reconnect = () => { if (offline) void load(); };
+    window.addEventListener('online', reconnect);
+    return () => {
+      active?.abort();
+      window.removeEventListener('online', reconnect);
+    };
   });
 
   return {
