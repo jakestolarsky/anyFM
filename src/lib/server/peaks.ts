@@ -3,15 +3,15 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
-import { NAVIDROME_URL } from '$app/env/private';
+import { readConfig, type NavidromeConfig } from './config.js';
 import { request } from './navidrome.js';
 
 const directory = existsSync('/data') ? '/data/peaks' : '.cache/peaks';
 const pending = new Map<string, Promise<number[]>>();
 
-async function decode(id: string) {
+async function decode(id: string, config: NavidromeConfig) {
   const signal = AbortSignal.timeout(120000);
-  const response = await request('stream', id, { signal });
+  const response = await request('stream', id, { signal, config });
   if (!response.body) throw new Error('Empty stream');
   const decoder = spawn('ffmpeg', [
     '-v', 'error', '-protocol_whitelist', 'pipe', '-i', 'pipe:0',
@@ -55,11 +55,11 @@ async function decode(id: string) {
   });
 }
 
-async function load(id: string, file: string): Promise<number[]> {
+async function load(id: string, file: string, config: NavidromeConfig): Promise<number[]> {
   try {
     return JSON.parse(await readFile(file, 'utf8'));
   } catch {
-    const values = await decode(id);
+    const values = await decode(id, config);
     const temp = file + '.' + randomUUID();
     try {
       await mkdir(directory, { recursive: true });
@@ -72,11 +72,12 @@ async function load(id: string, file: string): Promise<number[]> {
   }
 }
 
-export function peaks(id: string) {
-  const key = createHash('sha256').update(NAVIDROME_URL + ':' + id).digest('hex');
+export async function peaks(id: string) {
+  const config = await readConfig();
+  const key = createHash('sha256').update(JSON.stringify([config.address, config.username, id])).digest('hex');
   const current = pending.get(key);
   if (current) return current;
-  const job = load(id, directory + '/' + key + '.json').finally(() => pending.delete(key));
+  const job = load(id, directory + '/' + key + '.json', config).finally(() => pending.delete(key));
   pending.set(key, job);
   return job;
 }

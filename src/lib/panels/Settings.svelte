@@ -8,7 +8,7 @@
   import Segmented from '#lib/ui/Segmented.svelte';
   import Slider from '#lib/ui/Slider.svelte';
   import Switch from '#lib/ui/Switch.svelte';
-  import { createDemoSettings } from './settings.svelte.js';
+  import { createConnectionSettings, createDemoSettings } from './settings.svelte.js';
   import type { Shell } from './shell.svelte.js';
 
   let { shell, theme, player }: { shell: Shell; theme: Theme; player: Player } = $props();
@@ -16,7 +16,7 @@
     name, recording: soundCredits[id as keyof typeof soundCredits]
   }));
   const library = $derived(player.library);
-  const loading = $derived(library.loading);
+  const connection = createConnectionSettings(() => shell.settingsOpen, () => player.selectPlaylist());
   const settings = createDemoSettings();
   const modes = [
     { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }, { label: 'System', value: 'auto' }
@@ -79,15 +79,18 @@
 
     <div>
       <h2>Music</h2>
-      <form class="group" onsubmit={(event) => { event.preventDefault(); player.selectPlaylist(); }} autocomplete="off" novalidate>
+      <form class="group" method="post" onsubmit={connection.connect} autocomplete="off" novalidate>
         <h3>Navidrome</h3>
-        <label>Address <input readonly placeholder="Configured on server" /></label>
-        <label>Username <input readonly placeholder="Configured on server" /></label>
-        <label>Password <input readonly type="password" placeholder="Server only" autocomplete="new-password" /></label>
+        <label>Address <input type="url" disabled={connection.busy} bind:value={connection.form.address} placeholder="http://192.168.1.20:4533" /></label>
+        <label>Username <input type="text" disabled={connection.busy} bind:value={connection.form.username} placeholder="your login" /></label>
+        <label>Password <input type="password" disabled={connection.busy} bind:value={connection.form.password}
+          placeholder={connection.hasPassword ? 'Password is set' : 'password'} autocomplete="new-password" /></label>
         <div class="line">
-          <button class="action" disabled={loading}>Refresh</button>
-          <span aria-live="polite" class={{ connecting: loading, connected: !loading && !library.demo && !library.error }}>
-            {loading ? 'Connecting…' : library.demo ? 'Demo. Configure Navidrome on the server.' : library.error || 'Connected to Navidrome.'}
+          <button class="action" disabled={connection.busy}>Connect</button>
+          <span aria-live="polite" class={{ connecting: connection.busy, connected: !connection.busy && !connection.error && !library.demo && !library.error }}>
+            {connection.progress || connection.error ||
+              (library.loading ? 'Loading library…' : library.error ||
+                (connection.saved ? 'Connected. Settings saved.' : library.demo ? 'Not connected.' : 'Connected to Navidrome.'))}
           </span>
         </div>
       </form>

@@ -1,9 +1,11 @@
 import { json, error } from '@sveltejs/kit';
-import { configured, metadata, tracks } from '#lib/server/navidrome.js';
+import { readConfig } from '#lib/server/config.js';
+import { metadata, tracks } from '#lib/server/navidrome.js';
 
 export async function GET() {
-  if (!configured) return json({ demo: true });
-  const data = await metadata('getPlaylists');
+  const config = await readConfig();
+  if (!config.address && !config.username && !config.password) return json({ demo: true });
+  const data = await metadata('getPlaylists', undefined, { config });
   const items = data.playlists?.playlist ?? [];
   if (!data.playlists || !Array.isArray(items)) error(502, 'Invalid playlist list.');
   const playlists = items.map((item) => {
@@ -15,7 +17,7 @@ export async function GET() {
   // Keep empty playlists intact while making an uncurated library browsable.
   const songs = [];
   for (;;) {
-    const { searchResult3 } = await metadata('search3', undefined, songs.length);
+    const { searchResult3 } = await metadata('search3', undefined, { offset: songs.length, config });
     const page = tracks(searchResult3?.song ?? []);
     if (!page.length || page[0].id === songs[0]?.id) break;
     songs.push(...page);

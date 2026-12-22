@@ -59,7 +59,7 @@ Requirements for `/api/stream/[id]`: it forwards the `Range` header, does not bu
 
 ### The Navidrome password
 
-By default the credentials come from the container's environment variables. The form in Settings is a second route: it sends the data to `PUT /api/settings`, the server writes it to `/data/config.json` (a Docker volume) and uses it from then on instead of the variables. The server never sends the password back to the browser; it only reports that one is set.
+By default the credentials come from the container's environment variables. The form in Settings is a second route: it sends the data to `PUT /api/settings`, the server writes it to `/data/config.json` (a Docker volume) and uses it from then on instead of the variables. The server tests the login before saving. It only reports whether a password is set. An empty password field reuses the saved password for the same address and username. Local runs use `.data/config.json` when `/data` is absent, and `ANYFM_DATA_DIR` can override the directory.
 
 The app has no sign-in of its own. Anyone who can open it can change these settings, so it is exposed only on the home network or through Tailscale.
 

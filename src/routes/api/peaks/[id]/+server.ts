@@ -4,5 +4,5 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params }) => {
   const values = await peaks(params.id).catch(() => error(502, 'Waveform unavailable.'));
-  return json(values, { headers: { 'Cache-Control': 'private, max-age=86400' } });
+  return json(values, { headers: { 'Cache-Control': 'private, no-cache' } });
 };

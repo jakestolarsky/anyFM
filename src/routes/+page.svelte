@@ -8,6 +8,7 @@
   import ScenePanel from '#lib/panels/ScenePanel.svelte';
   import Settings from '#lib/panels/Settings.svelte';
   import TopBar from '#lib/panels/TopBar.svelte';
+  import { persistPreferences } from '#lib/panels/preferences.svelte.js';
   import { createShell, type View } from '#lib/panels/shell.svelte.js';
   import { createPlayer } from '#lib/player/player.svelte.js';
   import { createScene } from '#lib/scenes/scene.svelte.js';
@@ -19,6 +20,7 @@
   const scene = createScene();
   const player = createPlayer(scene);
   const theme = createTheme();
+  persistPreferences(shell, theme);
   const views = [
     { label: 'Player', value: 'player' },
     { label: 'Scenes', value: 'scenes' },

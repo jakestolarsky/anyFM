@@ -25,6 +25,10 @@ To check the cover raster in the development app, run `await import('/src/lib/co
 
 Run `node tests/ambience.mjs` with FFmpeg to check that the recordings match the credits, stay within the intended level range and wrap smoothly.
 
+## Settings
+
+Theme mode, both theme palettes, cover color, dithering and the collapsed side panels are restored from browser storage.
+
 ## Navidrome
 
 Set these variables in the server environment or in a local, untracked `.env` file and restart the server.
@@ -35,7 +39,9 @@ NAVIDROME_USER=your_login
 NAVIDROME_PASSWORD='your_password'
 ```
 
-Use the server base URL, including any path prefix, without `/rest`. Settings → Music → Refresh reloads the library using server credentials. When there are no populated playlists, All tracks shows the songs without writing to Navidrome. Keep anyFM on a trusted network or behind access control. Anyone who can reach the app can browse and stream the configured library.
+Use the server base URL, including any path prefix, without `/rest`. In Settings → Music → Navidrome, **Connect** checks the credentials and saves them on the server. Leave the password field empty to reuse it for the same address and username. Saved credentials take precedence over the environment variables.
+
+The server stores the configuration in `/data/config.json` when `/data` exists and in `.data/config.json` for local runs otherwise. Set `ANYFM_DATA_DIR` to choose another writable directory. Keep anyFM on a trusted network or behind access control. Anyone who can reach the app can browse and stream the configured library and change the connection settings. When there are no populated playlists, All tracks shows the songs without writing to Navidrome.
 
 Run `node tests/library.mjs` against the development server with a populated library, cover art and FFmpeg to check metadata, covers, byte ranges and waveforms. Pass the server URL as an argument to check another instance.
 
@@ -46,7 +52,7 @@ Run the type check and start the production build locally with these commands.
 ```sh
 npm run check
 npm run build
-node --env-file-if-exists=.env build
+ORIGIN=http://localhost:3000 node --env-file-if-exists=.env build
 ```
 
-The production server runs on port 3000 by default.
+The production server runs on port 3000 by default. Set `ORIGIN` to the URL users open so browser requests to save settings pass the same-origin check. Run `node tests/settings.mjs` after building to verify settings against an isolated test server.

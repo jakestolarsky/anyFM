@@ -1,24 +1,18 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { error } from '@sveltejs/kit';
-import { NAVIDROME_URL, NAVIDROME_USER, NAVIDROME_PASSWORD } from '$app/env/private';
+import { baseAddress, readConfig, type NavidromeConfig } from './config.js';
 
-export const configured = Boolean(NAVIDROME_URL || NAVIDROME_USER || NAVIDROME_PASSWORD);
-
-type Method = 'getPlaylists' | 'getPlaylist' | 'getCoverArt' | 'search3' | 'stream';
-type Options = { offset?: number; range?: string | null; signal?: AbortSignal };
+type Method = 'ping' | 'getPlaylists' | 'getPlaylist' | 'getCoverArt' | 'search3' | 'stream';
+type Options = { offset?: number; range?: string | null; signal?: AbortSignal; config?: NavidromeConfig };
 
 export async function request(method: Method, id?: string, options: Options = {}) {
-  if (!NAVIDROME_URL || !NAVIDROME_USER || !NAVIDROME_PASSWORD || !URL.canParse(NAVIDROME_URL)) {
-    error(503, 'Check the Navidrome configuration.');
-  }
-  const url = new URL(NAVIDROME_URL);
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-    error(503, 'Check the Navidrome address.');
-  }
-  url.pathname = url.pathname.replace(/\/+$/, '') + '/rest/' + method + '.view';
+  const config = options.config ?? await readConfig();
+  const address = baseAddress(config.address);
+  if (!address || !config.username || !config.password) error(503, 'Check the Navidrome configuration.');
+  const url = new URL(address + '/rest/' + method + '.view');
   const s = randomBytes(16).toString('hex');
-  const t = createHash('md5').update(NAVIDROME_PASSWORD + s).digest('hex');
-  url.search = new URLSearchParams({ u: NAVIDROME_USER, s, t, v: '1.16.1', c: 'anyFM', f: 'json' }).toString();
+  const t = createHash('md5').update(config.password + s).digest('hex');
+  url.search = new URLSearchParams({ u: config.username, s, t, v: '1.16.1', c: 'anyFM', f: 'json' }).toString();
   if (id) url.searchParams.set('id', id);
   if (method === 'search3') {
     url.searchParams.set('query', '');
@@ -56,8 +50,8 @@ export async function request(method: Method, id?: string, options: Options = {}
   return response;
 }
 
-export async function metadata(method: 'getPlaylists' | 'getPlaylist' | 'search3', id?: string, offset = 0) {
-  const response = await request(method, id, { offset });
+export async function metadata(method: Exclude<Method, 'getCoverArt' | 'stream'>, id?: string, options?: Options) {
+  const response = await request(method, id, options);
   const body = await response.json().catch(() => null);
   const data = body?.['subsonic-response'];
   if (data?.status !== 'ok') {
